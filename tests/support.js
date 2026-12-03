@@ -20,12 +20,14 @@ export async function setup(t) {
   })
   async function start({
     config = bundle.directory, db = database, relay = bundle.relay, relayKeyId = bundle.relayKeyId,
+    archiveJournal = undefined,
   } = {}) {
     const instance = createRelay({
       database: db,
       config,
       relayPrivateKey: relay.pem,
       relayKeyId,
+      ...(archiveJournal ? { archiveJournal } : {}),
       clock: () => time.now,
       log: () => {},
     })

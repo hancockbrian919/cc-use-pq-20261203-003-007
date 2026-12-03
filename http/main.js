@@ -1,5 +1,5 @@
 import { readFile, mkdir } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { dirname, basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { decodeJson } from '../federation/json.js'
 import { createRelay } from './server.js'
@@ -12,6 +12,7 @@ async function main() {
     'relay-key-id': { type: 'string' },
     'tls-key': { type: 'string' },
     'tls-cert': { type: 'string' },
+    'archive-journal': { type: 'string' },
     host: { type: 'string', default: '127.0.0.1' },
     port: { type: 'string', default: '8080' },
   } })
@@ -27,6 +28,9 @@ async function main() {
   }
   process.umask(0o077)
   const database = resolve(values.database)
+  const archiveJournal = values['archive-journal']
+    ? resolve(values['archive-journal'])
+    : join(dirname(database), basename(database) + '.archive-journal.json')
   const [config, relayPrivateKey, tls] = await Promise.all([
     readFile(values.directory).then(decodeJson),
     readFile(values['relay-key']),
@@ -35,7 +39,7 @@ async function main() {
   ])
   await mkdir(dirname(database), { recursive: true, mode: 0o700 })
   const relay = createRelay({
-    config, relayKeyId: values['relay-key-id'], relayPrivateKey, database, tls,
+    config, relayKeyId: values['relay-key-id'], relayPrivateKey, database, tls, archiveJournal,
   })
   let address
   try {

@@ -8,6 +8,8 @@
     "start": "node http/main.js",
     "test": "node --test",
     "build": "node tools/check.js",
-    "acceptance": "node tools/verify-service.js"
+    "acceptance": "node tools/verify-service.js",
+    "archive": "node tools/archive.js",
+    "credential": "node station/credential.js"
   }
 }

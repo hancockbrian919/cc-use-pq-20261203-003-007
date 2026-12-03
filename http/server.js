@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from 'node:http'
 import { createServer as createHttpsServer } from 'node:https'
+import { createPublicKey } from 'node:crypto'
 import { Fault } from '../federation/contract.js'
 import { readDirectory, readRelayKey } from '../federation/directory.js'
 import { decodeJson } from '../federation/json.js'
@@ -137,11 +138,14 @@ function rejectExpectation(request, response) {
   respond(response, 417, { error: { code: 'EXPECTATION' } }, { connection: 'close' })
 }
 
-export function createRelay({ config, relayKeyId, relayPrivateKey, database, tls,
+export function createRelay({ config, relayKeyId, relayPrivateKey, database, tls, archiveJournal,
   clock = Date.now, log = event => process.stderr.write(JSON.stringify(event) + '\n') }) {
   const directory = readDirectory(config)
   const relay = readRelayKey(relayKeyId, relayPrivateKey, directory)
-  const register = new Register(database, directory, config)
+  const relayPublic = { keyId: relay.keyId, publicKey: createPublicKey(relay.privateKey) }
+  const register = new Register(database, directory, config, {
+    relay: relayPublic, archiveJournal, clock,
+  })
   const options = {
     maxHeaderSize: 8192,
     headersTimeout: 5000,

@@ -27,8 +27,11 @@ export function receiver(directory, relay, register, clock) {
       if (OPERATIONS.includes(envelope.action)) {
         result = register.commit(actor, envelope, now)
         status = result.repeated ? 200 : 201
+      } else if (envelope.action === 'preserve') {
+        result = register.preserve(actor, envelope, now)
+        status = result.repeated ? 200 : 201
       } else {
-        result = register.query(actor, envelope)
+        result = register.query(actor, envelope, now)
         status = 200
       }
     } catch (error) {

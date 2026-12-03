@@ -107,7 +107,10 @@ export function base64url(value, field, bytes) {
 export const FINDINGS = Object.freeze(['intact', 'repaired', 'unsafe'])
 
 export const OPERATIONS = Object.freeze(['dispatch', 'receive', 'return', 'shelve', 'inspect'])
-export const ACTIONS = Object.freeze([...OPERATIONS, 'status', 'receipt', 'activity'])
+// 馆站可发起的台账查询与历史整理相关动作：
+// preserve 保全一笔调书；archive 查询整理进度与交接证据；credential 核验馆站自持签名回执。
+export const MAINTENANCE_ACTIONS = Object.freeze(['preserve', 'archive', 'credential'])
+export const ACTIONS = Object.freeze([...OPERATIONS, 'status', 'receipt', 'activity', ...MAINTENANCE_ACTIONS])
 
 const envelopes = ['version', 'audience', 'sender', 'keyId', 'sentAt', 'messageId', 'action', 'body']
 const refFields = ['copyId', 'expectedRevision']
@@ -130,6 +133,23 @@ function readingBody(action, body) {
       if (Object.hasOwn(body, 'copyId')) {
         identifier(body.copyId, 'body.copyId')
       }
+      break
+    case 'preserve':
+      shape(body, 'body', ['transferId'], ['reason'])
+      identifier(body.transferId, 'body.transferId')
+      if (Object.hasOwn(body, 'reason')) {
+        text(body.reason, 'body.reason', 400)
+      }
+      break
+    case 'archive':
+      shape(body, 'body', [], ['transferId'])
+      if (Object.hasOwn(body, 'transferId')) {
+        identifier(body.transferId, 'body.transferId')
+      }
+      break
+    case 'credential':
+      shape(body, 'body', ['credential'])
+      record(body.credential, 'body.credential')
       break
   }
 }

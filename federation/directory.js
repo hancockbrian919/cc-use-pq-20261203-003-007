@@ -5,7 +5,8 @@ import {
 import { verifyEnvelope } from './wire.js'
 
 const MEMBER_STATES = ['active', 'return-only', 'suspended']
-const RETURN_ACTIONS = new Set(['return', 'shelve', 'inspect', 'status', 'receipt', 'activity'])
+const RETURN_ACTIONS = new Set(['return', 'shelve', 'inspect', 'status', 'receipt', 'activity',
+  'preserve', 'archive', 'credential'])
 
 function publicKey(value, field) {
   let key
